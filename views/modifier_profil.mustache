@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Modifier Profil</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="form-container">
+    <h2>Modifier votre profil</h2>
+    <form action="/profil/{{id}}/modifier" method="POST">
+      <label for="nom">Nom :</label>
+      <input type="text" id="nom" name="nom" value="{{nom}}" required>
+
+      <label for="email">Email :</label>
+      <input type="email" id="email" name="email" value="{{email}}" required>
+
+      <label for="mot_de_passe">Nouveau mot de passe :</label>
+      <input type="password" id="mot_de_passe" name="mot_de_passe">
+
+      <button type="submit" class="btn">Enregistrer les modifications</button>
+    </form>
+
+    <a href="/profil/{{id}}" class="btn btn-blue" style="margin-top: 10px;">Retour au profil</a>
+  </div>
+</body>
+</html>

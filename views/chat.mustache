@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat avec {{otherUser.nom}}</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+ <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="chat-container">
+      <h2 class="page-title">Chat avec {{otherUser.nom}}</h2>
+
+      <div class="chat-box" id="chat-box">
+        {{#messages}}
+          <div class="message {{#isMine}}mine{{/isMine}}">
+            <p>{{content}}</p>
+            <small>{{sender_name}} • {{created_at}}</small>
+          </div>
+        {{/messages}}
+
+        {{^messages}}
+          <p id="empty-chat">Aucun message pour le moment.</p>
+        {{/messages}}
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <textarea id="message-input" placeholder="Écrire un message..." required></textarea>
+        <button type="submit" class="btn btn-cyan">Envoyer</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const otherUserId = {{otherUser.id}};
+    const currentUserName = "{{user.nom}}";
+    const chatBox = document.getElementById("chat-box");
+    const chatForm = document.getElementById("chat-form");
+    const messageInput = document.getElementById("message-input");
+
+    socket.emit("joinRoom", { otherUserId });
+
+    function addMessage(message, isMine = false) {
+      const empty = document.getElementById("empty-chat");
+      if (empty) empty.remove();
+
+      const div = document.createElement("div");
+      div.className = "message" + (isMine ? " mine" : "");
+      div.innerHTML = `
+        <p>${message.content}</p>
+        <small>${message.sender_name} • ${message.created_at}</small>
+      `;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    socket.on("newMessage", (message) => {
+      const isMine = Number(message.sender_id) === Number({{user.id}});
+      addMessage(message, isMine);
+    });
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const content = messageInput.value.trim();
+      if (!content) return;
+
+      socket.emit("sendMessage", {
+        otherUserId,
+        content
+      });
+
+      messageInput.value = "";
+    });
+  </script>
+</body>
+</html>

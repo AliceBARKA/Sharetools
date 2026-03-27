@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharetools</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+
+        {{#user}}
+          <a href="/profil/{{id}}">Mon Profil</a>
+          <a href="/mes-demandes">Mes demandes</a>
+          <a href="/messages">Messages</a>
+          <a href="/demandes-recues">Demandes reçues</a>
+          <span>👋 Bonjour, <strong>{{nom}}</strong></span>
+          <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+        {{/user}}
+
+        {{^user}}
+          <a href="/inscription" class="btn btn-green">S'inscrire</a>
+          <a href="/connexion" class="btn btn-blue">Se connecter</a>
+        {{/user}}
+
+        <form action="/recherche" method="GET" class="nav-search">
+          <input type="text" name="q" placeholder="Rechercher un outil..." required />
+          <button type="submit">Go</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="fade-in">
+    <section class="hero">
+      <div class="hero-badge">✨ Plateforme locale de prêt entre voisins</div>
+
+      <div class="hero-content">
+        <h2>Empruntez, partagez et trouvez des objets utiles près de chez vous</h2>
+        <p>
+          Sharetools facilite l’échange d’objets entre voisins : outils, matériel, accessoires
+          et bien plus encore. Une solution simple, pratique et conviviale.
+        </p>
+
+        <div class="hero-actions">
+          {{#user}}
+            <a href="/ajoute/new" class="btn btn-cyan">➕ Ajouter un objet</a>
+            <a href="/objets" class="btn btn-blue">Voir mes objets</a>
+          {{/user}}
+
+          {{^user}}
+            <a href="/inscription" class="btn btn-green">Commencer</a>
+            <a href="/connexion" class="btn btn-blue">Se connecter</a>
+          {{/user}}
+        </div>
+      </div>
+    </section>
+
+    <h2 class="page-title">Objets disponibles</h2>
+
+    <div class="objets-grid">
+      {{#objets}}
+        <div class="objet-card">
+          {{#image}}
+            <img src="{{image}}" alt="{{nom}}" class="objet-image">
+          {{/image}}
+
+          <h3>{{nom}}</h3>
+          <p>{{description}}</p>
+
+          <div class="card-actions">
+            <a href="/objets/{{id}}" class="button">Voir</a>
+          </div>
+        </div>
+      {{/objets}}
+
+      {{^objets}}
+        <div class="empty-state">
+          <p>Aucun objet disponible pour le moment.</p>
+        </div>
+      {{/objets}}
+
+      {{#date_fin_pret}}
+      <p class="objet-date">Retour : {{date_fin_pret}}</p>
+      {{/date_fin_pret}}
+
+      {{#date_debut_pret}}
+      <p class="objet-date">Retour : {{date_debut_pret}}</p>
+      {{/date_debut_pret}}
+
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 Sharetools</p>
+  </footer>
+</body>
+</html>

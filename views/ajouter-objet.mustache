@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajouter un objet</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="form-container">
+      <h2 style="text-align: center;">Ajouter un objet</h2>
+
+      <form action="/objets/nouveau" method="POST" enctype="multipart/form-data">
+        <label for="nom">Nom de l'objet</label>
+        <input type="text" id="nom" name="nom" required>
+
+        <label for="image">Photo de l'objet</label>
+        <input type="file" id="image" name="image" accept="image/*">
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" required></textarea>
+
+        <label for="date_fin_pret">Date de retour</label>
+        <input type="date" id="date_fin_pret" name="date_fin_pret">
+
+        <label for="date_fin_pret">Date de pret</label>
+        <input type="date" id="date_debut_pret" name="date_debut_pret">
+
+        <label for="adresse">Adresse</label>
+        <input type="text" id="adresse" name="adresse" required>
+
+        <button type="submit" class="btn btn-cyan" style="width: 100%;">Ajouter</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

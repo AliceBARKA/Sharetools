@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil de {{user.nom}}</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <span>👋 {{user.nom}}</span>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="profile-container">
+
+      <h2 style="text-align:center;">Mon profil</h2>
+
+      <div class="profile-info">
+        <p><strong>Nom :</strong> {{user.nom}}</p>
+        <p><strong>Email :</strong> {{user.email}}</p>
+      </div>
+
+      <div style="text-align:center;">
+        <a href="/profil/{{user.id}}/modifier" class="btn btn-green">
+          Modifier le profil
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+
+</body>
+</html>

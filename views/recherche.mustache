@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résultats de recherche</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Résultats pour "{{recherche}}"</h2>
+
+    {{#objets.length}}
+      <div class="objets-grid">
+        {{#objets}}
+          <div class="objet-card">
+            {{#image}}
+              <img src="{{image}}" alt="{{nom}}" class="objet-image">
+            {{/image}}
+
+            <h3>{{nom}}</h3>
+            <p>{{description}}</p>
+
+            <div class="card-actions">
+              <a href="/objets/{{id}}" class="button">Voir</a>
+            </div>
+          </div>
+        {{/objets}}
+      </div>
+    {{/objets.length}}
+
+    {{^objets.length}}
+      <div class="empty-state">
+        <p>Aucun objet trouvé pour "{{recherche}}"</p>
+      </div>
+    {{/objets.length}}
+
+    <div style="text-align: center; margin-top: 25px;">
+      <a href="/" class="btn btn-cyan">← Retour à l'accueil</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

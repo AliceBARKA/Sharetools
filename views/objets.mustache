@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Objets disponibles</title>
+</head>
+<body>
+    <h1>Liste des objets disponibles</h1>
+
+    {{#objets}}
+        <div>
+            <h2>{{nom}}</h2>
+            <p>{{description}}</p>
+            <a href="/objets/{{id}}">Voir plus</a>
+        </div>
+    {{/objets}}
+
+    <a href="/objets/nouveau">Ajouter un objet</a>
+</body>
+</html>

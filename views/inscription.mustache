@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/connexion" class="btn btn-blue">Se connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="form-container">
+      <h2 style="text-align: center;">Inscription</h2>
+
+      <form action="/inscription" method="POST">
+        <label for="nom">Nom</label>
+        <input type="text" name="nom" id="nom" required>
+
+        <label for="prenom">Prénom</label>
+        <input type="text" name="prenom" id="prenom" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" required>
+
+        <label for="mot_de_passe">Mot de passe</label>
+        <input type="password" name="mot_de_passe" id="mot_de_passe" required>
+
+        <button type="submit" class="btn btn-green" style="width: 100%;">
+          S'inscrire
+        </button>
+      </form>
+
+      <p style="text-align: center; margin-top: 15px;">
+        Déjà un compte ?
+        <a href="/connexion">Se connecter</a>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

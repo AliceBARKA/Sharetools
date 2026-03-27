@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Détail de l'objet</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="detail-card">
+      {{#objet.image}}
+        <img src="{{objet.image}}" alt="{{objet.nom}}" class="detail-image">
+      {{/objet.image}}
+
+      <div class="detail-header">
+        <h2>{{objet.nom}}</h2>
+        <span class="detail-badge">
+          {{#objet.disponible}}Disponible{{/objet.disponible}}
+          {{^objet.disponible}}Indisponible{{/objet.disponible}}
+        </span>
+      </div>
+
+      <div class="detail-section">
+        <h3>Description</h3>
+        <p>{{objet.description}}</p>
+        <p><strong>Disponibilité :</strong> {{#objet.disponible}}Oui{{/objet.disponible}}{{^objet.disponible}}Non{{/objet.disponible}}</p>
+        <p><strong>date_debut_pret:</strong> {{objet.date_debut_pret}}</p>
+        <p><strong>date_fin_pret:</strong> {{objet.date_fin_pret}}</p>
+        <p><strong>Adresse :</strong> {{objet.adresse}}</p>
+        <iframe
+        width="100%"
+        height="300"
+        style="border:0; border-radius:16px; margin-top:10px;"
+        loading="lazy"
+        allowfullscreen
+         src="https://www.google.com/maps?q={{objet.adresse}}&output=embed">
+         </iframe>
+      </div>
+
+      {{#message}}
+        <div class="flash-message">
+          {{message}}
+        </div>
+      {{/message}}
+
+      <div class="detail-actions">
+        {{#estProprietaire}}
+          <form action="/objets/supprimer/{{objet.id}}" method="POST" onsubmit="return confirm('Confirmer la suppression ?');">
+            <button type="submit" class="btn btn-red">Supprimer l'objet</button>
+          </form>
+        {{/estProprietaire}}
+
+        {{^estProprietaire}}
+          <form action="/reservations/{{objet.id}}" method="POST">
+            <button type="submit" class="btn btn-blue">Demander cet objet</button>
+          </form>
+          
+          <a href="/chat/{{ownerId}}" class="btn btn-cyan">Contacter le propriétaire</a>
+        {{/estProprietaire}}
+
+        <a href="/" class="btn btn-cyan">← Retour à l'accueil</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

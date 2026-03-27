@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes conversations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Mes conversations</h2>
+
+    {{#conversations.length}}
+      <div class="objets-grid">
+        {{#conversations}}
+          <div class="objet-card">
+            <h3>{{nom}}</h3>
+            <p>Voir votre conversation avec cet utilisateur.</p>
+
+            <div class="card-actions">
+              <a href="/chat/{{id}}" class="button">Ouvrir le chat</a>
+            </div>
+          </div>
+        {{/conversations}}
+      </div>
+    {{/conversations.length}}
+
+    {{^conversations.length}}
+      <div class="empty-state">
+        <p>Vous n'avez encore aucune conversation.</p>
+      </div>
+    {{/conversations.length}}
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mes Objets</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Mes Objets</h2>
+
+    {{#objets.length}}
+      <div class="objets-grid">
+        {{#objets}}
+          <div class="objet-card">
+            {{#image}}
+              <img src="{{image}}" alt="{{nom}}" class="objet-image">
+            {{/image}}
+
+            <h3>{{nom}}</h3>
+            <p>{{description}}</p>
+
+            <div class="card-actions">
+              <a href="/objets/{{id}}" class="btn btn-blue">Voir</a>
+              
+
+              <form action="/objets/supprimer/{{id}}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-red">Supprimer</button>
+              </form>
+            </div>
+          </div>
+        {{/objets}}
+      </div>
+    {{/objets.length}}
+
+    {{^objets.length}}
+      <div class="empty-state">
+        <p>Vous n'avez encore ajouté aucun objet.</p>
+        <a href="/ajoute/new" class="btn btn-cyan">➕ Ajouter un objet</a>
+      </div>
+    {{/objets.length}}
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

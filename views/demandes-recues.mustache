@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demandes reçues</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+ <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/mes-demandes">Mes demandes</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Demandes reçues</h2>
+
+    {{#demandes.length}}
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Objet</th>
+              <th>Demandeur</th>
+              <th>Email</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {{#demandes}}
+              <tr>
+                <td>{{nom_objet}}</td>
+                <td>{{nom_demandeur}}</td>
+                <td>{{email}}</td>
+                <td>{{date_demande}}</td>
+                <td>{{statut}}</td>
+                <td>
+                  {{#isPending}}
+                    <form action="/reservation/{{reservation_id}}/accepter" method="POST" style="display:inline;">
+                      <button type="submit" class="btn btn-green">Accepter</button>
+                    </form>
+
+                    <form action="/reservation/{{reservation_id}}/refuser" method="POST" style="display:inline;">
+                      <button type="submit" class="btn btn-red">Refuser</button>
+                    </form>
+                  {{/isPending}}
+                </td>
+              </tr>
+            {{/demandes}}
+          </tbody>
+        </table>
+      </div>
+    {{/demandes.length}}
+
+    {{^demandes.length}}
+      <div class="empty-state">
+        <p>Aucune demande reçue pour le moment.</p>
+      </div>
+    {{/demandes.length}}
+
+    <div style="text-align: center; margin-top: 25px;">
+      <a href="/" class="btn btn-cyan">← Retour à l'accueil</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+
+</body>
+</html>

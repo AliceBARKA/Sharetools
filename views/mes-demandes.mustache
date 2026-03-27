@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes demandes</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="logo-link">
+        <img src="/logo.png" alt="Sharetools" class="site-logo">
+      </a>
+    </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/objets">Mes Objets</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Mes demandes de réservation</h2>
+
+    {{#demandes.length}}
+      <div class="objets-grid">
+        {{#demandes}}
+          <div class="objet-card">
+            <h3>{{nom_objet}}</h3>
+            <p>{{description}}</p>
+
+            <div class="demande-meta">
+              <p><strong>Statut :</strong> {{statut}}</p>
+              <p><strong>Date :</strong> {{date_demande}}</p>
+            </div>
+          </div>
+        {{/demandes}}
+      </div>
+    {{/demandes.length}}
+
+    {{^demandes.length}}
+      <div class="empty-state">
+        <p>Vous n'avez encore fait aucune demande de réservation.</p>
+      </div>
+    {{/demandes.length}}
+
+    <div style="text-align: center; margin-top: 25px;">
+      <a href="/" class="btn btn-cyan">← Retour à l'accueil</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>
