@@ -6,7 +6,8 @@ ShareTools est un site web permettant aux utilisateurs de partager, prêter et e
 
 Le but est de faciliter l’échange local d’objets du quotidien (outils, matériel, etc.) entre utilisateurs, tout en offrant une expérience simple et interactive.
 
-![Home page](./image/home-page.jpg)
+<img width="1846" height="889" alt="home-page" src="https://github.com/user-attachments/assets/5512bfd8-b13a-44b0-885f-27a1d25392da" />
+
 
 ---
 
