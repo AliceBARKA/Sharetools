@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panneau Admin</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header>
+    <div class="navbar">
+      <div class="navbar-left">
+        <a href="/" class="logo-link">
+          <img src="/logo.png" alt="Sharetools" class="site-logo">
+        </a>
+      </div>
+
+      <div class="navbar-right">
+        <a href="/">Accueil</a>
+        <a href="/messages">Messages</a>
+        <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="page-title">Panneau Admin</h2>
+
+    <div class="detail-card">
+      <h3>Utilisateurs</h3>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Admin</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#utilisateurs}}
+              <tr>
+                <td>{{id}}</td>
+                <td>{{nom}}</td>
+                <td>{{email}}</td>
+                <td>{{is_admin}}</td>
+                <td>
+                  <form action="/admin/utilisateurs/supprimer/{{id}}" method="POST" onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                    <button type="submit" class="btn btn-red">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            {{/utilisateurs}}
+
+            {{^utilisateurs}}
+              <tr>
+                <td colspan="5">Aucun utilisateur trouvé.</td>
+              </tr>
+            {{/utilisateurs}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>Objets</h3>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Description</th>
+              <th>Propriétaire</th>
+              <th>Disponible</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#objets}}
+              <tr>
+                <td>{{id}}</td>
+                <td>{{nom}}</td>
+                <td>{{description}}</td>
+                <td>{{id_utilisateur}}</td>
+                <td>{{disponible}}</td>
+                <td>
+                  <form action="/admin/objets/supprimer/{{id}}" method="POST" onsubmit="return confirm('Supprimer cet objet ?');">
+                    <button type="submit" class="btn btn-red">Supprimer</button>
+                  </form>
+                </td>
+              </tr>
+            {{/objets}}
+
+            {{^objets}}
+              <tr>
+                <td colspan="6">Aucun objet trouvé.</td>
+              </tr>
+            {{/objets}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>Réservations</h3>
+      <div class="table-container">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Objet</th>
+              <th>Demandeur</th>
+              <th>Statut</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#reservations}}
+              <tr>
+                <td>{{id}}</td>
+                <td>{{nom_objet}}</td>
+                <td>{{nom_demandeur}}</td>
+                <td>{{statut}}</td>
+                <td>{{date_demande}}</td>
+              </tr>
+            {{/reservations}}
+
+            {{^reservations}}
+              <tr>
+                <td colspan="5">Aucune réservation trouvée.</td>
+              </tr>
+            {{/reservations}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© Sharetools</p>
+  </footer>
+</body>
+</html>

@@ -20,14 +20,20 @@
         <a href="/">Accueil</a>
         <a href="/objets">Mes Objets</a>
 
-        {{#user}}
-          <a href="/profil/{{id}}">Mon Profil</a>
-          <a href="/mes-demandes">Mes demandes</a>
-          <a href="/messages">Messages</a>
-          <a href="/demandes-recues">Demandes reçues</a>
-          <span>👋 Bonjour, <strong>{{nom}}</strong></span>
-          <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
-        {{/user}}
+       {{#user}}
+  <a href="/profil/{{id}}">Mon Profil</a>
+  <a href="/mes-demandes">Mes demandes</a>
+  <a href="/messages">Messages</a>
+  <a href="/demandes-recues">Demandes reçues</a>
+
+  <!-- 🔥 ADMIN -->
+  {{#is_admin}}
+    <a href="/admin" style="color:#f4b400; font-weight:600;">Admin</a>
+  {{/is_admin}}
+
+  <span>👋 Bonjour, <strong>{{nom}}</strong></span>
+  <a href="/deconnexion" class="btn btn-red">Déconnexion</a>
+{{/user}}
 
         {{^user}}
           <a href="/inscription" class="btn btn-green">S'inscrire</a>

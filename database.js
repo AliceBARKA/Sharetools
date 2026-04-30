@@ -1,5 +1,6 @@
-const sqlite3 = require("sqlite3").verbose();
+const sqlite3 = require("sqlite3").verbose();// Connexion à la base de données SQLite
 
+//ouvre ou cree la bdd 
 const db = new sqlite3.Database("./database.sqlite", (err) => {
   if (err) {
     console.error("Erreur de connexion à SQLite :", err);
@@ -8,11 +9,8 @@ const db = new sqlite3.Database("./database.sqlite", (err) => {
   }
 });
 
-db.serialize(() => {
-  // À laisser commenté pour ne pas supprimer les données à chaque lancement
-  // db.run(`DROP TABLE IF EXISTS reservations`);
-  // db.run(`DROP TABLE IF EXISTS messages`);
-
+db.serialize(() => {// Création des tables si elles n'existent pas déjà
+  
   db.run(`
     CREATE TABLE IF NOT EXISTS utilisateurs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,16 +19,23 @@ db.serialize(() => {
       email TEXT UNIQUE,
       mot_de_passe TEXT,
       adresse TEXT,
-      reputation INTEGER DEFAULT 0
+      reputation INTEGER DEFAULT 0 
     )
   `);
+  db.run("ALTER TABLE utilisateurs ADD COLUMN is_admin INTEGER DEFAULT 0", (err) => {
+  if (err) {
+    console.log("Colonne is_admin déjà existante ou erreur :", err.message);
+  } else {
+    console.log("Colonne is_admin ajoutée");
+  }
+});
 
   db.run(`
     CREATE TABLE IF NOT EXISTS objets (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nom TEXT,
       description TEXT,
-      disponible BOOLEAN DEFAULT 1,
+      disponible BOOLEAN DEFAULT 1, 
       date_debut_pret DATE,
       date_fin_pret DATE,
       id_utilisateur INTEGER,
@@ -45,7 +50,7 @@ db.serialize(() => {
       console.log("Colonne image ajoutée avec succès.");
     }
   });
-
+ //table pour les emprunts, avec un statut pour indiquer si l'emprunt est en attente, accepté ou refusé
   db.run(`
     CREATE TABLE IF NOT EXISTS emprunts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

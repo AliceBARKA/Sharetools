@@ -1,19 +1,20 @@
 const http = require("http");
-const{ Server } = require("socket.io");
-const express         = require("express");
-const mustacheExpress = require("mustache-express");
-const sqlite3         = require("sqlite3").verbose();
-const bodyParser      = require("body-parser");
-const dotenv          = require("dotenv");
-const bcrypt          = require("bcrypt");
-const session         = require("express-session");
-const multer = require("multer");
+const{ Server } = require("socket.io"); // Import de Socket.io pour le chat en temps réel
+const express         = require("express");// Framework web pour gérer les routes et les vues
+const mustacheExpress = require("mustache-express");//template gerer par html
+const sqlite3         = require("sqlite3").verbose();//pour interagir avec BDD sqlite
+const bodyParser      = require("body-parser");//transform les données du formulaire en objet JS
+const dotenv          = require("dotenv");//sauvegarde les variables d'environnement (comme le port) dans un fichier .env
+const bcrypt          = require("bcrypt");//pour hasher les mots de passe des utilisateurs
+const session         = require("express-session");//gestion des sessions user
+const multer = require("multer");//gestion des fichiers uploadés (images des objets)
 const path = require("path");
-const fs = require("fs");
-const db = require("./database");
+const fs = require("fs");//sauvegarde les fichiers uploadés dans le dossier public/uploads
+const db = require("./database");//sauvegarde de la connexion à la BDD
 
-
+// Configuration de Multer pour le stockage des images uploadées
 const uploadPath = path.join(__dirname, "public", "uploads");
+
 
 if (!fs.existsSync(uploadPath)) {
   fs.mkdirSync(uploadPath, { recursive: true });
@@ -22,6 +23,7 @@ if (!fs.existsSync(uploadPath)) {
 console.log("UPLOAD PATH =", uploadPath);
 console.log("DOSSIER EXISTE =", fs.existsSync(uploadPath));
 
+// Configuration de Multer pour le stockage des images uploadées
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, uploadPath);
@@ -37,12 +39,15 @@ dotenv.config();
 const app  = express();
 const PORT = process.env.PORT || 5000;
 
-//Configuration des vues Mustache, des fichiers statiques (CSS/JS), et de la session utilisateur.
-
+ 
+// Configuration de Mustache comme moteur de template
 app.engine("mustache", mustacheExpress());
+// Indique à Express d'utiliser Mustache pour les vues et où les trouver
 app.set("view engine", "mustache");
 app.set("views", __dirname + "/views");
 
+
+//pour pouvoir lire les données envoyées par les formulaires (req.body)
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static("public"));
 const sessionMiddleware = session({
@@ -50,13 +55,15 @@ const sessionMiddleware = session({
   resave: false,
   saveUninitialized: false
 });
+// Permet à Express et Socket.io de partager la même session utilisateur
 app.use(sessionMiddleware);
 
-const server = http.createServer(app);
+const server = http.createServer(app);// Création du serveur HTTP pour Socket.io
 const io = new Server(server);
 
 io.engine.use(sessionMiddleware);
 
+// Fonction utilitaire pour générer un nom de room unique pour deux utilisateurs
 function getRoomName(userA, userB) {
   const ids = [Number(userA), Number(userB)].sort((a, b) => a - b);
   return `chat_${ids[0]}_${ids[1]}`;
@@ -67,9 +74,22 @@ function verifAuth(req, res, next) {
   if (!req.session.user) return res.redirect("/connexion");
   next();
 }
+function verifAdmin(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect("/connexion");
+  }
+
+  if (req.session.user.is_admin !== 1) {
+    return res.status(403).send("Accès réservé à l'administrateur.");
+  }
+
+  next();
+}
 
 // Affiche les objets disponibles (sauf ceux du user connecté)
+//la route de la page d'accueil 
 app.get("/", (req, res) => {
+  
     const user = req.session.user;
   
     let query = "SELECT * FROM objets WHERE disponible = 1";
@@ -106,7 +126,8 @@ app.get("/objets/:id", verifAuth, (req, res) => {
     const estProprietaire = (objet.id_utilisateur === userId);
     const message = req.session.flash;
     req.session.flash = null;
-
+    
+    //si le user est le proprio on afiche en plus mod et supp
     res.render("objet-detail", {
       objet,
       user: req.session.user,
@@ -117,19 +138,19 @@ app.get("/objets/:id", verifAuth, (req, res) => {
   });
 });
 
-// Suppression
+// Suppression 
 app.post("/objets/supprimer/:id", verifAuth, (req, res) => {
   const objetId = req.params.id;
   const userId  = req.session.user.id;
-
+// Vérifie que l'objet existe et appartient à l'utilisateur
   db.get("SELECT * FROM objets WHERE id = ?", [objetId], (err, objet) => {
     if (err) return res.status(500).send("Erreur lors de la suppression.");
     if (!objet) return res.status(404).send("Objet non trouvé.");
     if (objet.id_utilisateur !== userId) return res.status(403).send("Non autorisé.");
-
+    // Supprime l'objet de la base de données
     db.run("DELETE FROM objets WHERE id = ?", [objetId], (err) => {
       if (err) return res.status(500).send("Erreur lors de la suppression.");
-      res.redirect("/");
+      res.redirect("/");// Redirige vers la page d'accueil après suppression
     });
   });
 });
@@ -140,14 +161,14 @@ app.get("/inscription", (req, res) => {
 });
 
 app.post("/inscription", (req, res) => {
-  const { nom, email, mot_de_passe } = req.body;
-
+  const { nom, email, mot_de_passe } = req.body;// Recup des données du formulaire
+   // Vérifie que l'email n'est pas déjà utilisé
   db.get("SELECT * FROM utilisateurs WHERE email = ?", [email], (err, user) => {
     if (user) return res.status(400).send("Cet email est déjà utilisé !");
-
+    // Hash le mot de passe avant de le stocker dans bdd
     bcrypt.hash(mot_de_passe, 10, (err, hash) => {
       if (err) return res.status(500).send("Erreur de hachage.");
-
+     //enregistre user dans bdd 
       db.run(
         "INSERT INTO utilisateurs (nom, email, mot_de_passe) VALUES (?, ?, ?)",
         [nom, email, hash],
@@ -170,8 +191,8 @@ app.post("/connexion", (req, res) => {
 
   db.get("SELECT * FROM utilisateurs WHERE email = ?", [email], (err, user) => {
     if (!user) return res.status(400).send("Email ou mot de passe incorrect !");
-
-    bcrypt.compare(mot_de_passe, user.mot_de_passe, (err, result) => {
+    
+    bcrypt.compare(mot_de_passe, user.mot_de_passe, (err, result) => {//compare le mot de passe entré avec le hash en bdd
       if (!result) return res.status(400).send("Email ou mot de passe incorrect !");
       req.session.user = user;
       console.log("Utilisateur connecté :", req.session.user);
@@ -179,16 +200,74 @@ app.post("/connexion", (req, res) => {
     });
   });
 });
+app.get("/admin", verifAdmin, (req, res) => {
+  db.all("SELECT * FROM utilisateurs", [], (err, utilisateurs) => {
+    if (err) return res.status(500).send("Erreur chargement utilisateurs.");
 
-// Déconnexion
+    db.all("SELECT * FROM objets", [], (err, objets) => {
+      if (err) return res.status(500).send("Erreur chargement objets.");
+
+      db.all(`
+        SELECT r.*, o.nom AS nom_objet, u.nom AS nom_demandeur
+        FROM reservations r
+        JOIN objets o ON r.id_objet = o.id
+        JOIN utilisateurs u ON r.id_demandeur = u.id
+        ORDER BY r.date_demande DESC
+      `, [], (err, reservations) => {
+        if (err) return res.status(500).send("Erreur chargement réservations.");
+
+        res.render("admin", {
+          user: req.session.user,
+          utilisateurs,
+          objets,
+          reservations
+        });
+      });
+    });
+  });
+});
+app.post("/admin/objets/supprimer/:id", verifAdmin, (req, res) => {
+  const objetId = req.params.id;
+
+  db.run("DELETE FROM reservations WHERE id_objet = ?", [objetId], (err) => {
+    if (err) return res.status(500).send("Erreur suppression réservations.");
+
+    db.run("DELETE FROM objets WHERE id = ?", [objetId], (err) => {
+      if (err) return res.status(500).send("Erreur suppression objet.");
+      res.redirect("/admin");
+    });
+  });
+});
+app.post("/admin/utilisateurs/supprimer/:id", verifAdmin, (req, res) => {
+  const userId = req.params.id;
+
+  db.run("DELETE FROM messages WHERE sender_id = ? OR receiver_id = ?", [userId, userId], (err) => {
+    if (err) return res.status(500).send("Erreur suppression messages.");
+
+    db.run("DELETE FROM reservations WHERE id_demandeur = ?", [userId], (err) => {
+      if (err) return res.status(500).send("Erreur suppression réservations.");
+
+      db.run("DELETE FROM objets WHERE id_utilisateur = ?", [userId], (err) => {
+        if (err) return res.status(500).send("Erreur suppression objets.");
+
+        db.run("DELETE FROM utilisateurs WHERE id = ?", [userId], (err) => {
+          if (err) return res.status(500).send("Erreur suppression utilisateur.");
+          res.redirect("/admin");
+        });
+      });
+    });
+  });
+});
+
+// Déconnexion 
 app.get("/deconnexion", (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
-// Profil
-app.get("/profil/:id", verifAuth, (req, res) => {
+// Profil utilisateur
+app.get("/profil/:id", verifAuth, (req, res) => {// Vérifie que l'utilisateur connecté correspond à l'ID du profil demandé
   const userId = req.params.id;
-
+  
   if (req.session.user.id != userId)
     return res.status(403).send("Vous n'êtes pas autorisé.");
 
@@ -200,7 +279,7 @@ app.get("/profil/:id", verifAuth, (req, res) => {
   });
 });
 
-// Ajouter un objet
+// Ajouter un objet 
 app.get("/ajoute/new", verifAuth, (req, res) => {
   res.render("ajouter-objet");
 });
@@ -209,21 +288,24 @@ app.post("/objets/nouveau", verifAuth, upload.single("image"), (req, res) => {
   console.log("BODY =", req.body);
   console.log("FILE =", req.file);
 
+
+  //Recup des donners du formulaire
   const { nom, description, date_debut_pret, date_fin_pret,adresse } = req.body;
   const id_utilisateur = req.session.user.id;
   const image = req.file ? "/uploads/" + req.file.filename : null;
 
+//Insertion en bdd de l'objet avec son image et les autres infos
  db.run(
-  "INSERT INTO objets (nom, description, disponible, id_utilisateur, image, date_fin_pret, adresse) VALUES (?, ?, 1, ?, ?, ?, ?)",
-  [nom, description, id_utilisateur, image, date_fin_pret, adresse],
-    (err) => {
-      if (err) {
-        console.error("Erreur lors de l'ajout :", err);
-        return res.status(500).send("Erreur lors de l'ajout.");
-      }
-      res.redirect("/");
+  "INSERT INTO objets (nom, description, disponible, id_utilisateur, image, date_debut_pret, date_fin_pret, adresse) VALUES (?, ?, 1, ?, ?, ?, ?, ?)",
+  [nom, description, id_utilisateur, image, date_debut_pret, date_fin_pret, adresse],
+  (err) => {
+    if (err) {
+      console.error("Erreur lors de l'ajout :", err);
+      return res.status(500).send("Erreur lors de l'ajout.");
     }
-  );
+    res.redirect("/");
+  }
+);
 });
 
 db.run("ALTER TABLE objets ADD COLUMN adresse TEXT", (err) => {
@@ -234,6 +316,7 @@ db.run("ALTER TABLE objets ADD COLUMN adresse TEXT", (err) => {
   }
 });
 
+//page des objets de l'utilisateur connecté
 app.get("/objets", verifAuth, (req, res) => {
     const userId = req.session.user.id;
     db.all("SELECT * FROM objets WHERE id_utilisateur = ?", [userId], (err, objets) => {
@@ -245,7 +328,8 @@ app.get("/objets", verifAuth, (req, res) => {
     });
   });
 
-app.get("/recherche", verifAuth, (req, res) => {
+
+app.get("/recherche", verifAuth, (req, res) => {//recherche d'objets par nom (disponibles uniquement, et pas les siens)
     const searchTerm = `%${req.query.q}%`;
     const recherche = req.query.q;
   
@@ -260,6 +344,7 @@ app.get("/recherche", verifAuth, (req, res) => {
     });
   });
 
+// Mise à jour du profil utilisateur
 app.get("/profil/:id/modifier", verifAuth, (req, res) => {
     const userId = parseInt(req.params.id); // Convertir en entier
     const sessionId = req.session.user.id;
@@ -284,7 +369,7 @@ app.get("/profil/:id/modifier", verifAuth, (req, res) => {
       });
     });
   });
-
+// Mise à jour du profil utilisateur (traitement du formulaire)
 app.post("/profil/:id/modifier", verifAuth, (req, res) => {
   const userId = req.params.id;
   const { nom, prenom, email, adresse } = req.body;
@@ -303,20 +388,7 @@ app.post("/profil/:id/modifier", verifAuth, (req, res) => {
   );
 });
 
-// Recherche
-app.get("/recherche", verifAuth, (req, res) => {
-  const searchTerm = `%${req.query.q}%`;
-  const recherche  = req.query.q;
 
-  console.log("🔍 Requête de recherche :", recherche);
-
-  db.all("SELECT * FROM objets WHERE nom LIKE ? AND disponible = 1", [searchTerm], (err, objets) => {
-    if (err) return res.status(500).send("Erreur lors de la recherche.");
-
-    const user = req.session.user;
-    res.render("recherche", { objets, user, recherche });
-  });
-});
 
 // Vérifie que l’objet existe et n’appartient pas à l’utilisateur
 
@@ -355,12 +427,12 @@ app.post("/reservations/:id", verifAuth, (req, res) => {
   });
 });
 
-//ffiche les objets pour lesquels le user a fait une demande.
+//Affiche les objets pour lesquels le user a fait une demande.
 app.get("/mes-demandes", verifAuth, (req, res) => {
     const idDemandeur = req.session.user.id;
   
     db.all(`
-      SELECT r.*, o.nom AS nom_objet, o.description 
+      SELECT r.*, o.nom AS nom_objet, o.description, o.image
       FROM reservations r
       JOIN objets o ON r.id_objet = o.id
       WHERE r.id_demandeur = ?
@@ -375,10 +447,10 @@ app.get("/mes-demandes", verifAuth, (req, res) => {
     });
 });
   
-
+//Affiche les demandes reçues pour les objets du user connecté
 app.get("/demandes-recues", verifAuth, (req, res) => {
     const userId = req.session.user.id;
-  
+  // Requête pour récupérer les demandes reçues pour les objets du user connecté
     const query = `
       SELECT 
         reservations.id AS reservation_id,
@@ -406,15 +478,36 @@ app.get("/demandes-recues", verifAuth, (req, res) => {
       res.render("demandes-recues", { demandes });
     });
 });
-  
+// Accepter une demande : met à jour le statut de la réservation et rend l'objet indisponible
 app.post("/reservation/:id/accepter", verifAuth, (req, res) => {
-    const reservationId = req.params.id;
+  const reservationId = req.params.id;
+// Récupère la réservation pour obtenir l'ID de l'objet concerné
+  db.get("SELECT * FROM reservations WHERE id = ?", [reservationId], (err, reservation) => {
+    if (err) return res.status(500).send("Erreur lors de la récupération de la réservation.");
+    if (!reservation) return res.status(404).send("Réservation introuvable.");
+
+    const objetId = reservation.id_objet;
+// Met à jour le statut de la réservation en "acceptée"
     db.run("UPDATE reservations SET statut = 'acceptée' WHERE id = ?", [reservationId], (err) => {
       if (err) return res.status(500).send("Erreur lors de l'acceptation.");
-      res.redirect("/demandes-recues");
+
+      db.run("UPDATE objets SET disponible = 0 WHERE id = ?", [objetId], (err) => {
+        if (err) return res.status(500).send("Erreur lors de la mise à jour de l'objet.");
+
+        db.run(
+          "UPDATE reservations SET statut = 'refusée' WHERE id_objet = ? AND id != ? AND statut = 'en attente'",
+          [objetId, reservationId],
+          (err) => {
+            if (err) return res.status(500).send("Erreur lors de la mise à jour des autres demandes.");
+
+            res.redirect("/demandes-recues");
+          }
+        );
+      });
     });
+  });
 });
-  
+  // Refuser une demande : met à jour le statut de la réservation en "refusée"
 app.post("/reservation/:id/refuser", verifAuth, (req, res) => {
     const reservationId = req.params.id;
     db.run("UPDATE reservations SET statut = 'refusée' WHERE id = ?", [reservationId], (err) => {
@@ -422,23 +515,20 @@ app.post("/reservation/:id/refuser", verifAuth, (req, res) => {
       res.redirect("/demandes-recues");
     });
 });
-
+//------------- Routes pour le chat en temps réel --------------
 app.get("/messages", verifAuth, (req, res) => {
   const currentUserId = req.session.user.id;
-
+// Requête pour récupérer les conversations de l'utilisateur connecté
+//joinnture les messages et les utilisateurs pour afficher le nom de l'autre personne dans la conversation
   const query = `
-    SELECT DISTINCT
-      u.id,
-      u.nom
-    FROM messages m
-    JOIN utilisateurs u
-      ON u.id = CASE
+    SELECT DISTINCT u.id,u.nom FROM messages m
+    JOIN utilisateurs u ON u.id = CASE
         WHEN m.sender_id = ? THEN m.receiver_id
         ELSE m.sender_id
       END
     WHERE m.sender_id = ? OR m.receiver_id = ?
   `;
-
+// Cette requête sélectionne les utilisateurs avec lesquels l'utilisateur connecté a échangé des messages
   db.all(query, [currentUserId, currentUserId, currentUserId], (err, conversations) => {
     if (err) {
       console.error("Erreur conversations :", err);
@@ -451,7 +541,7 @@ app.get("/messages", verifAuth, (req, res) => {
     });
   });
 });
-  
+// Affiche la page de chat entre l'utilisateur connecté et un autre utilisateur
 app.get("/chat/:id", verifAuth, (req, res) => {
   const currentUserId = req.session.user.id;
   const otherUserId = parseInt(req.params.id);
@@ -459,11 +549,11 @@ app.get("/chat/:id", verifAuth, (req, res) => {
   if (isNaN(otherUserId)) {
     return res.status(400).send("ID utilisateur invalide.");
   }
-
+// Vérifie que l'autre utilisateur existe
   db.get("SELECT * FROM utilisateurs WHERE id = ?", [otherUserId], (err, otherUser) => {
     if (err) return res.status(500).send("Erreur utilisateur.");
     if (!otherUser) return res.status(404).send("Utilisateur introuvable.");
-
+// Requête pour récupérer les messages échangés entre les deux utilisateurs
     const query = `
       SELECT messages.*, utilisateurs.nom AS sender_name
       FROM messages
@@ -495,6 +585,9 @@ app.get("/chat/:id", verifAuth, (req, res) => {
   });
 });
 
+//------------- Socket.io pour le chat en temps réel --------------
+
+// ici lutilisateur se connecte au serveur via Socket.io
 io.on("connection", (socket) => {
   const session = socket.request.session;
 
@@ -504,11 +597,16 @@ io.on("connection", (socket) => {
 
   const currentUserId = session.user.id;
 
+  //ici le user rejoint une "room" spécifique pour discuter avec un autre user.
+  
   socket.on("joinRoom", ({ otherUserId }) => {
-    const room = getRoomName(currentUserId, otherUserId);
+    const room = getRoomName(currentUserId, otherUserId);// Le nom de la room est généré à partir des IDs des deux utilisateurs pour 
+  // garantir qu'ils se retrouvent dans la même room peu importe qui initie la conversation.
     socket.join(room);
   });
 
+  //lorque le user envoie un message
+  //le msg est dabord verifié puis enregisté en bdd
   socket.on("sendMessage", ({ otherUserId, content }) => {
     if (!content || !content.trim()) return;
 
@@ -516,6 +614,8 @@ io.on("connection", (socket) => {
     const messageContent = content.trim();
     const room = getRoomName(currentUserId, receiverId);
 
+    //ici on sauvgarde le msg dans la bdd
+    //cela permet de conserver l'historique des conversations mm apres deconnexion 
     db.run(
       "INSERT INTO messages (sender_id, receiver_id, content) VALUES (?, ?, ?)",
       [currentUserId, receiverId, messageContent],
@@ -534,7 +634,8 @@ io.on("connection", (socket) => {
           sender_name: session.user.nom,
           created_at: new Date().toLocaleString("fr-FR")
         };
-
+        
+      //Envoie le msg en temps réel a tous les utilisateurs dans le room (donc les 2 users)
         io.to(room).emit("newMessage", messageData);
       }
     );

@@ -31,6 +31,9 @@
       <div class="objets-grid">
         {{#demandes}}
           <div class="objet-card">
+          {{#image}}
+          <img src="{{image}}" alt="{{nom_objet}}" class="objet-image">
+          {{/image}}
             <h3>{{nom_objet}}</h3>
             <p>{{description}}</p>
 
